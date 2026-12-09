@@ -1,0 +1,18 @@
+name: Sub Store
+package: community.app.sub-store
+version: 2.44.30
+min_os_version: 1.5.0
+description: "Advanced subscription manager"
+license: AGPL-3.0
+homepage: https://github.com/sub-store-org/Sub-Store
+author: sub-store-org
+permissions:
+  required:
+    - net.internet
+locales:
+  en:
+    name: "Sub Store"
+    description: "Advanced subscription manager"
+  zh:
+    name: "Sub Store"
+    description: "高级订阅管理工具"

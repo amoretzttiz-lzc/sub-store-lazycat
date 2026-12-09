@@ -1,0 +1,4 @@
+dist/
+*.lpk
+.lazycat-release.env
+.DS_Store
