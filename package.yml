@@ -1,6 +1,6 @@
 name: Sub Store
 package: community.app.sub-store
-version: 2.44.46
+version: 2.44.49
 min_os_version: 1.5.0
 description: "Advanced subscription manager"
 license: AGPL-3.0
