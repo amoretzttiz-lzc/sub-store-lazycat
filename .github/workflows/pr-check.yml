@@ -1,0 +1,24 @@
+name: PR check
+
+on:
+  pull_request:
+    branches: [main]
+
+# 只构建校验，不发布：只读令牌，不传任何商店密钥
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build LPK
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ca-x/lazycat-github-action@v1
+        with:
+          operation: build
