@@ -30,3 +30,29 @@ jobs:
       APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
       APP_ID: ${{ secrets.APP_ID }}
       PRIVATE_STORE_GROUP_CODES: ${{ secrets.PRIVATE_STORE_GROUP_CODES }}
+
+  notify-failure:
+    needs: lazycat
+    if: ${{ always() && needs.lazycat.result == 'failure' && !inputs.dry-run }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Send Telegram failure alert
+        env:
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+        run: |
+          if [ -z "${TG_BOT_TOKEN:-}" ] || [ -z "${TG_CHAT_ID:-}" ]; then
+            echo "Telegram alert secrets not configured, skipping."
+            exit 0
+          fi
+          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          MSG=$(printf '🚨 LazyCat CI 构建失败\n\n仓库：%s\n工作流：%s\n触发：%s\n分支：%s\n日志：%s' \
+            "$GITHUB_REPOSITORY" "$GITHUB_WORKFLOW" "$GITHUB_EVENT_NAME" "$GITHUB_REF_NAME" "$RUN_URL")
+          printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TG_BOT_TOKEN" | \
+            curl -fsS --retry 3 --retry-delay 2 -K - \
+              -X POST \
+              -d "chat_id=${TG_CHAT_ID}" \
+              -d "disable_web_page_preview=true" \
+              --data-urlencode "text=${MSG}" >/dev/null
