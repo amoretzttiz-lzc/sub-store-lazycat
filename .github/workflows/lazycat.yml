@@ -11,6 +11,16 @@ on:
         type: boolean
         required: false
         default: false
+      test-translate:
+        description: "强制测试双语更新说明自动生成（可配合 dry-run 演练）"
+        type: boolean
+        required: false
+        default: false
+      force-publish:
+        description: "即使未检测到版本变更，也执行完整发版/商店对账流程"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -18,41 +28,19 @@ permissions:
 
 jobs:
   lazycat:
-    uses: ca-x/lazycat-github-action/.github/workflows/lazycat.yml@v1
+    uses: amoretzttiz-lzc/.github/.github/workflows/lazycat-bilingual.yml@main
     with:
-      operation: auto
       config: .github/lazycat-action.yml
-      versioned-release-asset: true
-      keep-alive: true
       dry-run: ${{ inputs.dry-run || false }}
+      test-translate: ${{ inputs.test-translate || false }}
+      force-publish: ${{ inputs.force-publish || false }}
     secrets:
       APPSTORE_URL: ${{ secrets.APPSTORE_URL }}
       APPSTORE_TOKEN: ${{ secrets.APPSTORE_TOKEN }}
       APP_ID: ${{ secrets.APP_ID }}
       PRIVATE_STORE_GROUP_CODES: ${{ secrets.PRIVATE_STORE_GROUP_CODES }}
-
-  notify-failure:
-    needs: lazycat
-    if: ${{ always() && needs.lazycat.result == 'failure' && !inputs.dry-run }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Send Telegram failure alert
-        env:
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
-        run: |
-          if [ -z "${TG_BOT_TOKEN:-}" ] || [ -z "${TG_CHAT_ID:-}" ]; then
-            echo "Telegram alert secrets not configured, skipping."
-            exit 0
-          fi
-          RUN_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          MSG=$(printf '🚨 LazyCat CI 构建失败\n\n仓库：%s\n工作流：%s\n触发：%s\n分支：%s\n日志：%s' \
-            "$GITHUB_REPOSITORY" "$GITHUB_WORKFLOW" "$GITHUB_EVENT_NAME" "$GITHUB_REF_NAME" "$RUN_URL")
-          printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$TG_BOT_TOKEN" | \
-            curl -fsS --retry 3 --retry-delay 2 -K - \
-              -X POST \
-              -d "chat_id=${TG_CHAT_ID}" \
-              -d "disable_web_page_preview=true" \
-              --data-urlencode "text=${MSG}" >/dev/null
+      TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+      TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+      LLM_API_BASE: ${{ secrets.LLM_API_BASE }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL }}
