@@ -16,8 +16,8 @@ application:
         - src: file:///lzcapp/pkg/content/auto-api.js
 services:
   sub-store:
-    # upstream: docker.io/xream/sub-store:2.46.1
-    image: docker.io/xream/sub-store:2.46.1
+    # upstream: docker.io/xream/sub-store:2.46.2
+    image: docker.io/xream/sub-store:2.46.2
     environment:
       - SUB_STORE_PUSH_SERVICE=
       - SUB_STORE_BACKEND_SYNC_CRON=55 23 * * *
